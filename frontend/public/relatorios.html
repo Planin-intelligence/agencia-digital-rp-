@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios - Agência Digital RP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">Agência <span>RP</span></div>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/clipping">Clipping</a>
+            <a href="/releases">Releases</a>
+            <a href="/editorial">Editorial</a>
+            <a href="/relatorios" class="active">Relatórios</a>
+            <a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>
+        </nav>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Relatórios</h1>
+            <p>Relatórios mensais e executivos de reputação</p>
+        </div>
+
+        <div class="cards-grid">
+            <div class="service-card" onclick="gerarRelatorio()">
+                <div class="icon" style="background:rgba(245,166,35,0.15);color:var(--gold)">📋</div>
+                <h3>Relatório Executivo</h3>
+                <p>Score de reputação 0-100, análise de tendências, sentimento geral e recomendações estratégicas com IA.</p>
+                <span class="badge tag-info">IA + Email</span>
+            </div>
+            <div class="service-card" onclick="baixarCSV()">
+                <div class="icon" style="background:rgba(74,222,128,0.15);color:var(--success)">📄</div>
+                <h3>Relatório Mensal CSV</h3>
+                <p>Dados brutos dos últimos 30 dias: coletas, engajamento, risco, score. Ideal para planilhas.</p>
+                <span class="badge tag-info">CSV</span>
+            </div>
+            <div class="service-card" onclick="gerarRelatorioCompleto()">
+                <div class="icon" style="background:rgba(96,165,250,0.15);color:#60a5fa">📈</div>
+                <h3>Relatório Completo</h3>
+                <p>Relatório executivo + dados CSV em um único pacote. Enviado por e-mail automaticamente.</p>
+                <span class="badge tag-info">Email + IA</span>
+            </div>
+        </div>
+
+        <div class="page-header" style="margin-top:48px">
+            <h2>Como funciona</h2>
+            <p>Clique em um relatório acima — você será solicitado a informar o e-mail de destino</p>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Relatório</th>
+                        <th>O que inclui</th>
+                        <th>Formato</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Relatório Executivo</strong></td>
+                        <td>Score de reputação, análise IA, destaques e recomendações</td>
+                        <td><span class="badge tag-info">Email HTML</span></td>
+                        <td><button class="btn btn-sm btn-outline" onclick="gerarRelatorio()">Gerar e Enviar</button></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Relatório Mensal CSV</strong></td>
+                        <td>Dados de engajamento, risco e score dos últimos 30 dias</td>
+                        <td><span class="badge tag-info">Email + CSV</span></td>
+                        <td><button class="btn btn-sm btn-outline" onclick="baixarCSV()">Gerar e Enviar</button></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Relatório Completo</strong></td>
+                        <td>Executivo + CSV em um único envio</td>
+                        <td><span class="badge tag-info">Email completo</span></td>
+                        <td><button class="btn btn-sm btn-outline" onclick="gerarRelatorioCompleto()">Gerar e Enviar</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="statusMsg" style="display:none;margin-top:24px;padding:16px;border-radius:8px;font-size:14px"></div>
+    </div>
+
+    <script>
+        function showStatus(msg, ok) {
+            var el = document.getElementById('statusMsg');
+            el.textContent = msg;
+            el.style.display = 'block';
+            el.style.background = ok ? '#f0fdf4' : '#fef2f2';
+            el.style.color = ok ? '#16a34a' : '#dc2626';
+            el.style.border = '1px solid ' + (ok ? '#bbf7d0' : '#fecaca');
+        }
+
+        async function gerarRelatorio() {
+            const email = prompt('Email para receber o relatório executivo:', 'rocha.livio@gmail.com');
+            if (!email) return;
+            showStatus('Gerando relatório executivo com IA…', true);
+            try {
+                const res = await fetch('/api/webhook/relatorio/executivo?cliente_id=cliente_padrao&sendTo=' + encodeURIComponent(email));
+                if (res.ok) {
+                    showStatus('✅ Relatório executivo gerado e enviado para ' + email, true);
+                } else {
+                    const txt = await res.text().catch(() => '');
+                    showStatus('Erro ao gerar relatório: ' + (txt || res.status), false);
+                }
+            } catch(err) {
+                showStatus('Erro de conexão: ' + err.message, false);
+            }
+        }
+
+        async function baixarCSV() {
+            const email = prompt('Email para receber o CSV de dados:', 'rocha.livio@gmail.com');
+            if (!email) return;
+            showStatus('Gerando relatório CSV…', true);
+            try {
+                const res = await fetch('/api/webhook/relatorios/mensal?cliente_id=cliente_padrao&sendTo=' + encodeURIComponent(email));
+                if (res.ok) {
+                    showStatus('✅ Relatório CSV enviado para ' + email, true);
+                } else {
+                    const txt = await res.text().catch(() => '');
+                    showStatus('Erro ao gerar CSV: ' + (txt || res.status), false);
+                }
+            } catch(err) {
+                showStatus('Erro de conexão: ' + err.message, false);
+            }
+        }
+
+        async function gerarRelatorioCompleto() {
+            const email = prompt('Email para receber ambos os relatórios:', 'rocha.livio@gmail.com');
+            if (!email) return;
+            showStatus('Gerando relatório completo (executivo + CSV)…', true);
+            try {
+                await fetch('/api/webhook/relatorio/executivo?cliente_id=cliente_padrao&sendTo=' + encodeURIComponent(email));
+                await fetch('/api/webhook/relatorios/mensal?cliente_id=cliente_padrao&sendTo=' + encodeURIComponent(email));
+                showStatus('✅ Relatório completo enviado para ' + email, true);
+            } catch(err) {
+                showStatus('Erro de conexão: ' + err.message, false);
+            }
+        }
+    </script>
+</body>
+</html>

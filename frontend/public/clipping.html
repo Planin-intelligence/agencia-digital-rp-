@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clipping - Agência Digital RP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="brand">Agência <span>RP</span></div>
+        <nav id="navLinks">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/clipping" class="active">Clipping</a>
+            <a href="/releases">Releases</a>
+            <a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>
+        </nav>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 id="pageTitle">Clipping de Mídia</h1>
+            <p id="pageSubtitle">Monitoramento de notícias com análise de sentimento</p>
+        </div>
+
+        <div style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap" id="adminControls">
+            <label style="font-size:13px;color:var(--muted)">Visualizar como:</label>
+            <select id="filtroCliente" onchange="carregarDados()" style="padding:8px 12px;background:var(--secondary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px">
+                <option value="">Todos os clientes</option>
+            </select>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value" id="statTotal">-</div><div class="stat-sub">notícias coletadas</div></div>
+            <div class="stat-card"><div class="stat-label">Positivas</div><div class="stat-value" id="statPositivas" style="color:#00c853">-</div><div class="stat-sub">sentimento positivo</div></div>
+            <div class="stat-card"><div class="stat-label">Negativas</div><div class="stat-value" id="statNegativas" style="color:#ff1744">-</div><div class="stat-sub">sentimento negativo</div></div>
+            <div class="stat-card"><div class="stat-label">Alto Impacto</div><div class="stat-value" id="statAlto" style="color:#ff9800">-</div><div class="stat-sub">relevância 4 ou 5</div></div>
+        </div>
+
+        <div style="margin-top:24px;background:var(--secondary);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+                <div>
+                    <h3 style="margin:0;font-size:16px;color:#fff">Coleta de Notícias</h3>
+                    <p style="margin:4px 0 0;color:var(--muted);font-size:13px">Busca notícias no Google News, analisa sentimento com IA e salva no banco. Envia briefing por email.</p>
+                </div>
+                <button id="btnColetar" class="btn" onclick="coletarAgora()" style="background:linear-gradient(135deg,#2563eb,#7c3aed)">
+                    🔍 Coletar Agora
+                </button>
+            </div>
+            <div id="coletaStatus" style="display:none;margin-top:16px;padding:12px;border-radius:8px;font-size:13px"></div>
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <select id="filtroSentimento" onchange="renderTabela()" style="padding:8px 12px;background:var(--secondary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px">
+                <option value="">Todos os sentimentos</option>
+                <option value="positivo">Positivo</option>
+                <option value="neutro">Neutro</option>
+                <option value="negativo">Negativo</option>
+            </select>
+            <select id="filtroFonte" onchange="renderTabela()" style="padding:8px 12px;background:var(--secondary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px">
+                <option value="">Todas as fontes</option>
+            </select>
+            <select id="filtroImpacto" onchange="renderTabela()" style="padding:8px 12px;background:var(--secondary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px">
+                <option value="">Todos os impactos</option>
+                <option value="alto">Alto</option>
+                <option value="medio">Médio</option>
+                <option value="baixo">Baixo</option>
+            </select>
+            <button class="btn btn-sm btn-outline" onclick="carregarDados()">Atualizar</button>
+        </div>
+
+        <div class="table-container" style="margin-top:24px">
+            <div id="loading" style="padding:40px;text-align:center;color:var(--muted)">
+                Carregando clippings...
+            </div>
+            <div id="empty" style="display:none;padding:60px;text-align:center">
+                <div style="font-size:40px;margin-bottom:12px">📭</div>
+                <p style="color:var(--muted)">Nenhum clipping encontrado</p>
+                <p style="color:var(--muted);font-size:12px;margin-top:8px">O workflow de coleta roda diariamente e precisa estar ativo no n8n.</p>
+            </div>
+            <table id="tabela" style="display:none;width:100%;border-collapse:collapse">
+                <thead>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Título / Resumo</th>
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Fonte</th>
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Data</th>
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Sentimento</th>
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Impacto</th>
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Ação</th>
+                        <th style="padding:12px 16px"></th>
+                    </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+    var todosOsDados = [];
+    var sessionData = {};
+
+    async function initPage() {
+        try {
+            var res = await fetch('/api/session');
+            sessionData = await res.json();
+            if (!sessionData.authenticated) { window.location.href = '/'; return; }
+
+            var navLinks = document.getElementById('navLinks');
+            var adminLinks = '';
+            if (sessionData.is_admin) {
+                adminLinks = '<a href="/editorial">Editorial</a><a href="/relatorios">Relatórios</a><a href="/admin/clientes">Gerenciar Clientes</a>';
+            } else {
+                document.getElementById('adminControls').style.display = 'none';
+                document.getElementById('pageTitle').textContent = 'Meu Clipping';
+                document.getElementById('pageSubtitle').textContent = 'Monitoramento de notícias para ' + (sessionData.cliente_nome || 'sua empresa');
+            }
+            navLinks.innerHTML = '<a href="/dashboard">Dashboard</a><a href="/clipping" class="active">Clipping</a><a href="/releases">Releases</a>' + adminLinks + '<a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>';
+
+            if (sessionData.is_admin) {
+                try {
+                    var rc = await fetch('/api/webhook/clientes/gerenciar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'listar' })
+                    });
+                    var data = await rc.json();
+                    if (data.ok && data.clientes) {
+                        var select = document.getElementById('filtroCliente');
+                        data.clientes.filter(function(c) { return !c.is_admin; }).forEach(function(c) {
+                            var opt = document.createElement('option');
+                            opt.value = c.cliente_id;
+                            opt.textContent = c.cliente_nome;
+                            select.appendChild(opt);
+                        });
+                    }
+                } catch(e) {}
+            }
+        } catch(e) { window.location.href = '/'; }
+    }
+
+    function getClienteId() {
+        if (sessionData.is_admin) {
+            return document.getElementById('filtroCliente').value || '';
+        }
+        return sessionData.cliente_id || '';
+    }
+
+    async function coletarAgora() {
+        var btn = document.getElementById('btnColetar');
+        var status = document.getElementById('coletaStatus');
+        var clienteId = getClienteId();
+        btn.disabled = true;
+        btn.textContent = '⏳ Coletando...';
+        status.style.display = 'block';
+        status.style.background = 'rgba(37,99,235,0.15)';
+        status.style.color = '#93c5fd';
+        status.textContent = 'Buscando notícias e analisando com IA. Aguarde ~30s...';
+
+        try {
+            var r = await fetch('/api/webhook/clipping/coletar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cliente_id: clienteId })
+            });
+            if (!r.ok) throw new Error('Status ' + r.status);
+            var data = await r.json();
+
+            var total = data.total_noticias || 0;
+            var pos = data.positivas || 0;
+            var neg = data.negativas || 0;
+            var alto = data.alto_impacto || 0;
+
+            status.style.background = 'rgba(0,200,83,0.15)';
+            status.style.color = '#69f0ae';
+            status.innerHTML = '✅ Coleta concluída para <strong>' + (data.cliente || 'cliente') + '</strong><br>' +
+                total + ' notícias | ' + pos + ' positivas | ' + neg + ' negativas | ' + alto + ' alto impacto<br>' +
+                '<span style="font-size:12px;opacity:0.8">Briefing enviado por email. Atualizando lista...</span>';
+
+            setTimeout(carregarDados, 1500);
+        } catch(e) {
+            status.style.background = 'rgba(255,23,68,0.15)';
+            status.style.color = '#ff8a80';
+            status.textContent = '❌ Erro na coleta: ' + e.message;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '🔍 Coletar Agora';
+        }
+    }
+
+    async function carregarDados() {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('empty').style.display = 'none';
+        document.getElementById('tabela').style.display = 'none';
+
+        var clienteId = getClienteId();
+        var url = '/api/webhook/clipping/listar';
+        if (clienteId) url += '?cliente_id=' + encodeURIComponent(clienteId);
+
+        try {
+            var r = await fetch(url);
+            if (!r.ok) throw new Error('Status ' + r.status);
+            var data = await r.json();
+            todosOsDados = Array.isArray(data) ? data : [];
+
+            document.getElementById('loading').style.display = 'none';
+
+            if (todosOsDados.length === 0) {
+                document.getElementById('empty').style.display = 'block';
+                atualizarContadores([]);
+                return;
+            }
+
+            // Popular filtro de fontes
+            var fontes = [...new Set(todosOsDados.map(function(d) { return d.fonte; }).filter(Boolean))].sort();
+            var filtroFonte = document.getElementById('filtroFonte');
+            var valorAtual = filtroFonte.value;
+            filtroFonte.innerHTML = '<option value="">Todas as fontes</option>' +
+                fontes.map(function(f) { return '<option value="' + f + '"' + (f === valorAtual ? ' selected' : '') + '>' + f + '</option>'; }).join('');
+
+            atualizarContadores(todosOsDados);
+            renderTabela();
+        } catch(e) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('empty').style.display = 'block';
+            document.getElementById('empty').querySelector('p').textContent = 'Erro ao carregar: ' + e.message;
+        }
+    }
+
+    function atualizarContadores(data) {
+        document.getElementById('statTotal').textContent = data.length;
+        document.getElementById('statPositivas').textContent = data.filter(function(d) { return d.sentimento === 'positivo'; }).length;
+        document.getElementById('statNegativas').textContent = data.filter(function(d) { return d.sentimento === 'negativo'; }).length;
+        document.getElementById('statAlto').textContent = data.filter(function(d) { return d.relevancia >= 4; }).length;
+    }
+
+    function renderTabela() {
+        var sentimento = document.getElementById('filtroSentimento').value;
+        var fonte = document.getElementById('filtroFonte').value;
+        var impacto = document.getElementById('filtroImpacto').value;
+
+        var dados = todosOsDados;
+        if (sentimento) dados = dados.filter(function(d) { return d.sentimento === sentimento; });
+        if (fonte) dados = dados.filter(function(d) { return d.fonte === fonte; });
+        if (impacto) dados = dados.filter(function(d) { return d.impacto === impacto; });
+
+        var tbody = document.getElementById('tbody');
+
+        if (dados.length === 0) {
+            document.getElementById('tabela').style.display = 'none';
+            document.getElementById('empty').style.display = 'block';
+            document.getElementById('empty').querySelector('p').textContent = 'Nenhum resultado para os filtros selecionados.';
+            return;
+        }
+
+        document.getElementById('empty').style.display = 'none';
+        document.getElementById('tabela').style.display = '';
+
+        var sentStyle = { positivo: 'color:#00c853', negativo: 'color:#ff1744', neutro: 'color:#90a4ae' };
+        var sentLabel = { positivo: 'Positivo', negativo: 'Negativo', neutro: 'Neutro' };
+        var impStyle = { alto: 'background:rgba(255,23,68,0.15);color:#ff1744', medio: 'background:rgba(255,152,0,0.15);color:#ff9800', baixo: 'background:rgba(0,200,83,0.1);color:#00c853' };
+        var acaoLabel = { monitorar: 'Monitorar', compartilhar: 'Compartilhar', responder: 'Responder', crise: 'Crise' };
+
+        tbody.innerHTML = dados.map(function(d) {
+            var dataStr = d.publicado_em ? new Date(d.publicado_em).toLocaleDateString('pt-BR') : '-';
+            var sent = d.sentimento || 'neutro';
+            var imp = (d.impacto || 'baixo').toLowerCase();
+            return '<tr style="border-bottom:1px solid rgba(255,255,255,0.05)">' +
+                '<td style="padding:12px 16px;max-width:320px">' +
+                    '<div style="color:#fff;font-size:13px;font-weight:500;margin-bottom:4px">' + (d.titulo || '-') + '</div>' +
+                    (d.resumo_ia ? '<div style="color:var(--muted);font-size:11px;line-height:1.4">' + d.resumo_ia + '</div>' : '') +
+                '</td>' +
+                '<td style="padding:12px 16px;color:#b2bec3;font-size:12px;white-space:nowrap">' + (d.fonte || '-') + '</td>' +
+                '<td style="padding:12px 16px;color:#b2bec3;font-size:12px;white-space:nowrap">' + dataStr + '</td>' +
+                '<td style="padding:12px 16px;font-size:12px;font-weight:500;' + (sentStyle[sent] || '') + '">' + (sentLabel[sent] || sent) + '</td>' +
+                '<td style="padding:12px 16px"><span style="padding:3px 10px;border-radius:12px;font-size:11px;font-weight:500;' + (impStyle[imp] || '') + '">' + imp.charAt(0).toUpperCase() + imp.slice(1) + '</span></td>' +
+                '<td style="padding:12px 16px;color:#b2bec3;font-size:12px">' + (acaoLabel[d.acao] || d.acao || '-') + '</td>' +
+                '<td style="padding:12px 16px">' + (d.link ? '<a href="' + d.link + '" target="_blank" class="btn btn-sm btn-outline" style="font-size:11px">Abrir</a>' : '') + '</td>' +
+            '</tr>';
+        }).join('');
+    }
+
+    initPage().then(function() { carregarDados(); });
+    setInterval(function() { if (sessionData.authenticated) carregarDados(); }, 60000);
+    </script>
+</body>
+</html>

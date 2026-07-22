@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Releases - Agência Digital RP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="brand">Agência <span>RP</span></div>
+        <nav id="navLinks">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/clipping">Clipping</a>
+            <a href="/releases" class="active">Releases</a>
+            <a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>
+        </nav>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Gerador de Release</h1>
+            <p>Crie e distribua press releases com IA</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+            <div>
+                <div class="table-container" style="padding:24px">
+                    <h3 style="margin-bottom:20px;color:#fff">Dados do Release</h3>
+                    <form id="releaseForm">
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Cliente</label>
+                        <input type="text" id="clienteNome" value="Empresa Modelo" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px;margin-bottom:16px">
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Título do Release</label>
+                        <input type="text" id="tituloRelease" value="Empresa Modelo anuncia nova plataforma de IA" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px;margin-bottom:16px">
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Tópicos (separados por vírgula)</label>
+                        <input type="text" id="topicos" value="inteligencia artificial, inovacao, tecnologia, mercado" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px;margin-bottom:16px">
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+                            <div>
+                                <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Tom</label>
+                                <select id="tomRelease" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px">
+                                    <option value="formal">Formal</option>
+                                    <option value="entusiastico">Entusiástico</option>
+                                    <option value="tecnico">Técnico</option>
+                                    <option value="criativo">Criativo</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Segmento</label>
+                                <select id="segmento" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px">
+                                    <option value="tecnologia">Tecnologia</option>
+                                    <option value="negocios">Negócios</option>
+                                    <option value="entretenimento">Entretenimento</option>
+                                    <option value="geral" selected>Geral</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Porta-voz (nome e cargo)</label>
+                        <input type="text" id="portavoz" placeholder="Ex: João Silva, CEO da Empresa Modelo" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px;margin-bottom:16px">
+                        <small style="display:block;color:var(--muted);font-size:11px;margin-top:-12px;margin-bottom:16px">Será citado no corpo do release</small>
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Texto Base / Briefing</label>
+                        <textarea id="textoBase" rows="6" placeholder="Cole aqui o briefing, contexto, fatos, dados, números e informações que devem aparecer no release. Ex:&#10;&#10;A empresa X anunciou hoje o lançamento do produto Y, com investimento de R$ 10 milhões. O produto estará disponível a partir de março. Foco inicial no mercado brasileiro." style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px;margin-bottom:16px;font-family:inherit;resize:vertical"></textarea>
+                        <small style="display:block;color:var(--muted);font-size:11px;margin-top:-12px;margin-bottom:16px">Use como contexto — a IA vai reescrever em formato de release, não copiar literalmente</small>
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Orientações de Formato</label>
+                        <textarea id="orientacoes" rows="3" placeholder="Ex: incluir citação do CEO, máximo 400 palavras, seguir padrão de press release tradicional, mencionar o produto pelo nome..." style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px;margin-bottom:16px;font-family:inherit;resize:vertical"></textarea>
+                        <small style="display:block;color:var(--muted);font-size:11px;margin-top:-12px;margin-bottom:24px">Instruções que a IA deve seguir estritamente</small>
+
+                        <button type="submit" class="btn btn-primary" id="btnGerar">🚀 Gerar Release com IA</button>
+                    </form>
+                </div>
+            </div>
+
+            <div>
+                <div class="table-container" id="resultArea" style="padding:24px;display:none">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                        <h3 style="color:#fff;margin:0">Release Gerado</h3>
+                        <div style="display:flex;gap:8px">
+                            <button class="btn btn-sm btn-outline" id="btnCopiar">📋 Copiar</button>
+                            <button class="btn btn-sm btn-outline" id="btnDistribuir">📤 Distribuir</button>
+                        </div>
+                    </div>
+                    <div id="releasePreview" style="background:#fff;border-radius:8px;padding:20px;font-size:13px;line-height:1.6;color:#333;max-height:500px;overflow-y:auto"></div>
+                </div>
+                <div class="table-container" id="loadingArea" style="padding:40px;display:none">
+                    <div class="loading"><div class="spinner"></div>Gerando release com IA...</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top:32px">
+            <div class="page-header" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+                <div>
+                    <h2 style="margin:0;font-size:18px">Releases Salvos</h2>
+                    <p style="margin:4px 0 0;color:var(--muted);font-size:13px">Gerencie aprovação e distribuição</p>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="carregarReleasesSalvos()">Atualizar</button>
+            </div>
+
+            <div class="stats-grid" style="margin-bottom:20px">
+                <div class="stat-card" style="padding:14px"><div class="stat-label">Gerados</div><div class="stat-value" id="statGerados" style="font-size:24px">-</div><div class="stat-sub">aguardando aprovação</div></div>
+                <div class="stat-card" style="padding:14px"><div class="stat-label">Aprovados</div><div class="stat-value" id="statAprovados" style="font-size:24px;color:#00c853">-</div><div class="stat-sub">prontos para publicar</div></div>
+                <div class="stat-card" style="padding:14px"><div class="stat-label">Publicados</div><div class="stat-value" id="statPublicados" style="font-size:24px;color:#60a5fa">-</div><div class="stat-sub">com URL pública</div></div>
+                <div class="stat-card" style="padding:14px"><div class="stat-label">Total</div><div class="stat-value" id="statTotal" style="font-size:24px">-</div><div class="stat-sub">releases gerados</div></div>
+            </div>
+
+            <div class="table-container">
+                <div id="releasesLoading" style="padding:24px;text-align:center;color:var(--muted)">Carregando releases...</div>
+                <div id="releasesEmpty" style="display:none;padding:40px;text-align:center">
+                    <div style="font-size:32px;margin-bottom:8px">📝</div>
+                    <p style="color:var(--muted)">Nenhum release gerado ainda</p>
+                </div>
+                <table id="releasesTable" style="display:none;width:100%;border-collapse:collapse">
+                    <thead>
+                        <tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
+                            <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Título</th>
+                            <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Cliente</th>
+                            <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Status</th>
+                            <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Criado em</th>
+                            <th style="padding:12px 16px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="releasesBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal de preview/distribuição -->
+        <div class="modal-overlay" id="previewModal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:1000">
+            <div style="background:var(--secondary);border-radius:12px;padding:24px;max-width:700px;width:90%;border:1px solid rgba(255,255,255,0.1);max-height:90vh;overflow-y:auto">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                    <h3 style="margin:0;color:#fff" id="previewTitulo">Release</h3>
+                    <button class="btn btn-sm btn-outline" onclick="document.getElementById('previewModal').style.display='none'">Fechar</button>
+                </div>
+                <div id="previewContent" style="background:#fff;border-radius:8px;padding:16px;font-size:13px;line-height:1.6;color:#333;max-height:500px;overflow-y:auto"></div>
+                <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap" id="previewActions"></div>
+            </div>
+        </div>
+
+        <!-- Modal de edição -->
+        <div class="modal-overlay" id="editModal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:1001">
+            <div style="background:var(--secondary);border-radius:12px;padding:24px;max-width:700px;width:90%;border:1px solid rgba(255,255,255,0.1);max-height:90vh;overflow-y:auto">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                    <h3 style="margin:0;color:#fff">✏️ Editar Release</h3>
+                    <button class="btn btn-sm btn-outline" onclick="document.getElementById('editModal').style.display='none'">Cancelar</button>
+                </div>
+                <div id="editForm" style="display:flex;flex-direction:column;gap:12px">
+                    <div><label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">Título</label><input type="text" id="editTitulo" style="width:100%;padding:8px 12px;background:var(--bg, #111);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px"></div>
+                    <div><label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">Subtítulo</label><input type="text" id="editSubtitulo" style="width:100%;padding:8px 12px;background:var(--bg, #111);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px"></div>
+                    <div><label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">Abertura (lead)</label><textarea id="editAbertura" rows="3" style="width:100%;padding:8px 12px;background:var(--bg, #111);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px;font-family:inherit;resize:vertical"></textarea></div>
+                    <div><label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">Corpo (um parágrafo por linha, separado por linha em branco)</label><textarea id="editCorpo" rows="10" style="width:100%;padding:8px 12px;background:var(--bg, #111);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px;font-family:inherit;resize:vertical"></textarea></div>
+                    <div><label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">Sobre a empresa</label><textarea id="editSobre" rows="3" style="width:100%;padding:8px 12px;background:var(--bg, #111);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px;font-family:inherit;resize:vertical"></textarea></div>
+                    <div><label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">Contato</label><input type="text" id="editContato" style="width:100%;padding:8px 12px;background:var(--bg, #111);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px"></div>
+                    <div><label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">Hashtags (separadas por vírgula)</label><input type="text" id="editHashtags" style="width:100%;padding:8px 12px;background:var(--bg, #111);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px"></div>
+                    <button class="btn btn-primary" onclick="salvarEdicao()" style="margin-top:8px">💾 Salvar Alterações</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var sessionData = {};
+
+        async function initPage() {
+            try {
+                var res = await fetch('/api/session');
+                sessionData = await res.json();
+                if (!sessionData.authenticated) { window.location.href = '/'; return; }
+
+                var navLinks = document.getElementById('navLinks');
+                var adminLinks = '';
+                if (sessionData.is_admin) {
+                    adminLinks = '<a href="/editorial">Editorial</a><a href="/relatorios">Relatórios</a><a href="/admin/clientes">Gerenciar Clientes</a>';
+                }
+                navLinks.innerHTML = '<a href="/dashboard">Dashboard</a><a href="/clipping">Clipping</a><a href="/releases" class="active">Releases</a>' + adminLinks + '<a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>';
+
+                if (!sessionData.is_admin && sessionData.cliente_nome) {
+                    var input = document.getElementById('clienteNome');
+                    input.value = sessionData.cliente_nome;
+                    input.readOnly = true;
+                    input.style.opacity = '0.7';
+                }
+            } catch(e) { window.location.href = '/'; }
+        }
+
+        document.getElementById('releaseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnGerar');
+            btn.disabled = true;
+            btn.textContent = '⏳ Gerando...';
+
+            document.getElementById('resultArea').style.display = 'none';
+            document.getElementById('loadingArea').style.display = 'block';
+
+            const topicos = document.getElementById('topicos').value.split(',').map(t => t.trim()).filter(Boolean);
+
+            const body = {
+                cliente_nome: document.getElementById('clienteNome').value,
+                titulo: document.getElementById('tituloRelease').value,
+                topicos: topicos,
+                tom: document.getElementById('tomRelease').value,
+                segmento: document.getElementById('segmento').value,
+                portavoz: document.getElementById('portavoz').value,
+                texto_base: document.getElementById('textoBase').value,
+                orientacoes: document.getElementById('orientacoes').value
+            };
+
+            try {
+                const res = await fetch('/api/webhook/release-generator', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                if (!res.ok) throw new Error('Erro ao gerar release');
+
+                const data = await res.json();
+                document.getElementById('loadingArea').style.display = 'none';
+
+                const preview = document.getElementById('releasePreview');
+                preview.innerHTML = data.release_html || '<p>Release gerado com sucesso</p>';
+
+                window._lastRelease = data;
+                document.getElementById('resultArea').style.display = 'block';
+                carregarReleasesSalvos();
+            } catch (err) {
+                document.getElementById('loadingArea').style.display = 'none';
+                alert('Erro: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 Gerar Release com IA';
+            }
+        });
+
+        document.getElementById('btnCopiar').addEventListener('click', () => {
+            const texto = window._lastRelease?.release_texto || '';
+            navigator.clipboard.writeText(texto).then(() => {
+                alert('Release copiado!');
+            });
+        });
+
+        document.getElementById('btnDistribuir').addEventListener('click', async () => {
+            if (!window._lastRelease) return alert('Gere um release primeiro');
+            const email = prompt('Email para receber uma cópia:', 'rocha.livio@gmail.com');
+            if (!email) return;
+
+            try {
+                const res = await fetch('/api/webhook/release/enviar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cliente_nome: window._lastRelease.cliente_nome,
+                        titulo: window._lastRelease.titulo,
+                        conteudo: window._lastRelease.release_texto,
+                        cliente_email: email,
+                        segmento: window._lastRelease.segmento || 'geral'
+                    })
+                });
+
+                if (res.ok) {
+                    alert('Release distribuído para contatos do segmento!');
+                    carregarReleasesSalvos();
+                } else {
+                    alert('Erro na distribuição');
+                }
+            } catch {
+                alert('Erro de conexão');
+            }
+        });
+
+        async function carregarReleasesSalvos() {
+            var url = '/api/webhook/releases/listar';
+            if (sessionData && !sessionData.is_admin && sessionData.cliente_id) {
+                url += '?cliente_id=' + encodeURIComponent(sessionData.cliente_id);
+            }
+            try {
+                var res = await fetch(url);
+                var data = await res.json();
+                var releases = Array.isArray(data) ? data : [];
+
+                // Atualizar stats
+                var gerados = releases.filter(function(r) { return r.status === 'gerado'; }).length;
+                var aprovados = releases.filter(function(r) { return r.status === 'aprovado'; }).length;
+                var publicados = releases.filter(function(r) { return r.status === 'publicado'; }).length;
+                document.getElementById('statGerados').textContent = gerados;
+                document.getElementById('statAprovados').textContent = aprovados;
+                document.getElementById('statPublicados').textContent = publicados;
+                document.getElementById('statTotal').textContent = releases.length;
+
+                document.getElementById('releasesLoading').style.display = 'none';
+                if (releases.length === 0) {
+                    document.getElementById('releasesEmpty').style.display = 'block';
+                    document.getElementById('releasesTable').style.display = 'none';
+                    return;
+                }
+
+                document.getElementById('releasesEmpty').style.display = 'none';
+                document.getElementById('releasesTable').style.display = '';
+                var tbody = document.getElementById('releasesBody');
+                var statusStyle = {
+                    gerado: 'background:rgba(255,152,0,0.2);color:#ffb74d',
+                    aprovado: 'background:rgba(0,200,83,0.2);color:#69f0ae',
+                    publicado: 'background:rgba(96,165,250,0.2);color:#93c5fd',
+                    enviado: 'background:rgba(96,165,250,0.2);color:#93c5fd'
+                };
+                var statusLabel = { gerado: 'Aguardando', aprovado: 'Aprovado', publicado: 'Publicado', enviado: 'Enviado' };
+
+                tbody.innerHTML = releases.map(function(r) {
+                    var data = r.criado_em ? new Date(r.criado_em.replace(/ /g, 'T')).toLocaleString('pt-BR') : '-';
+                    var acoes = '';
+                    if (r.status === 'gerado') {
+                        acoes += '<button class="btn btn-sm btn-outline" style="font-size:11px;margin-right:4px" onclick="abrirPreview(' + r.id + ',\'visualizar\')">👁 Ver</button>';
+                        acoes += '<button class="btn btn-sm btn-outline" style="font-size:11px;margin-right:4px" onclick="abrirEdicao(' + r.id + ')">✏️ Editar</button>';
+                    } else if (r.status === 'aprovado') {
+                        acoes += '<button class="btn btn-sm" style="background:linear-gradient(135deg,#00c853,#009624);font-size:11px;margin-right:4px" onclick="publicarRelease(' + r.id + ',\'' + (r.titulo || '').replace(/'/g, '') + '\')">🌐 Publicar</button>';
+                        acoes += '<button class="btn btn-sm btn-outline" style="font-size:11px;margin-right:4px" onclick="abrirPreview(' + r.id + ',\'distribuir\')">📧 Email</button>';
+                        acoes += '<button class="btn btn-sm btn-outline" style="font-size:11px;color:#ffb74d;border-color:rgba(255,152,0,0.3)" onclick="reativarRelease(' + r.id + ',\'' + (r.titulo || '').replace(/'/g, '') + '\')">↩ Revisão</button>';
+                    } else if (r.status === 'publicado') {
+                        acoes += '<button class="btn btn-sm btn-outline" style="font-size:11px;margin-right:4px" onclick="abrirPreview(' + r.id + ',\'visualizar\')">👁 Ver</button>';
+                        acoes += '<button class="btn btn-sm btn-outline" style="font-size:11px;margin-right:4px" onclick="copiarUrlPublica(' + r.id + ')">🔗 URL</button>';
+                        acoes += '<button class="btn btn-sm btn-outline" style="font-size:11px;margin-right:4px" onclick="abrirEdicao(' + r.id + ')">✏️ Editar</button>';
+                    } else if (r.status === 'enviado') {
+                        acoes += '<button class="btn btn-sm btn-outline" style="font-size:11px" onclick="abrirPreview(' + r.id + ',\'visualizar\')">👁 Ver</button>';
+                    }
+                    }
+                    return '<tr style="border-bottom:1px solid rgba(255,255,255,0.05)">' +
+                        '<td style="padding:12px 16px;max-width:400px"><div style="color:#fff;font-size:13px;font-weight:500">' + (r.titulo || '-') + '</div>' + (r.subtitulo ? '<div style="color:var(--muted);font-size:11px;margin-top:4px">' + r.subtitulo + '</div>' : '') + '</td>' +
+                        '<td style="padding:12px 16px;color:#b2bec3;font-size:12px">' + (r.cliente_nome || '-') + '</td>' +
+                        '<td style="padding:12px 16px"><span style="padding:3px 10px;border-radius:12px;font-size:11px;' + (statusStyle[r.status] || '') + '">' + (statusLabel[r.status] || r.status) + '</span></td>' +
+                        '<td style="padding:12px 16px;color:#b2bec3;font-size:12px;white-space:nowrap">' + data + '</td>' +
+                        '<td style="padding:12px 16px;white-space:nowrap">' + acoes + '</td>' +
+                    '</tr>';
+                }).join('');
+            } catch(e) {
+                document.getElementById('releasesLoading').style.display = 'none';
+                document.getElementById('releasesEmpty').querySelector('p').textContent = 'Erro: ' + e.message;
+                document.getElementById('releasesEmpty').style.display = 'block';
+            }
+        }
+
+        // Busca release por ID no cache local
+        var releasesCache = [];
+        function getReleaseById(id) {
+            return releasesCache.find(function(r) { return r.id === id; });
+        }
+
+        // Substituir o cache ao carregar releases
+        var _origCarregar = carregarReleasesSalvos;
+        carregarReleasesSalvos = function() {
+            return _origCarregar().then(function() {});
+        };
+
+        async function abrirPreview(id, acao) {
+            // Buscar todos releases e achar o do id
+            try {
+                var url = '/api/webhook/releases/listar';
+                if (sessionData && !sessionData.is_admin && sessionData.cliente_id) {
+                    url += '?cliente_id=' + encodeURIComponent(sessionData.cliente_id);
+                }
+                var res = await fetch(url);
+                var data = await res.json();
+                var releases = Array.isArray(data) ? data : [];
+                var r = releases.find(function(x) { return x.id === id; });
+                if (!r) { alert('Release nao encontrado'); return; }
+
+                // Renderizar o release completo no preview
+                document.getElementById('previewTitulo').textContent = r.titulo || 'Release';
+
+                // Renderizar release_html ou montar a partir dos campos
+                var html = r.release_html || '';
+                if (!html && r.corpo) {
+                    // Montar preview a partir dos campos
+                    html = '<h1>' + (r.titulo || '') + '</h1>';
+                    if (r.subtitulo) html += '<h2 style="color:#555">' + r.subtitulo + '</h2>';
+                    if (r.abertura) html += '<p style="font-style:italic;color:#444">' + r.abertura + '</p>';
+                    if (Array.isArray(r.corpo)) {
+                        r.corpo.forEach(function(p) { html += '<p>' + p + '</p>'; });
+                    }
+                    if (r.sobre) html += '<hr><p><strong>Sobre:</strong> ' + r.sobre + '</p>';
+                    if (r.contato) html += '<p><strong>Contato:</strong> ' + r.contato + '</p>';
+                    if (Array.isArray(r.hashtags) && r.hashtags.length) {
+                        html += '<p>' + r.hashtags.map(function(h) {
+                            var tag = h.startsWith('#') ? h : '#' + h;
+                            return '<span style="color:#6c5ce7">' + tag + '</span> ';
+                        }).join('') + '</p>';
+                    }
+                }
+                // Corrigir ##hashtag para #hashtag
+                html = html.replace(/##/g, '#');
+
+                document.getElementById('previewContent').innerHTML = html;
+
+                // Configurar ações conforme status
+                var actions = document.getElementById('previewActions');
+                if (r.status === 'gerado') {
+                    // Aguardando aprovação: pode editar, aprovar ou rejeitar
+                    actions.innerHTML =
+                        '<button class="btn btn-primary" onclick="aprovarRelease(' + id + ')" style="background:linear-gradient(135deg,#00c853,#009624)">✅ Aprovar</button>' +
+                        '<button class="btn btn-outline" onclick="abrirEdicao(' + id + ')">✏️ Editar</button>' +
+                        '<button class="btn btn-outline" onclick="rejeitarRelease(' + id + ',\'' + (r.titulo || '').replace(/'/g, '') + '\')" style="color:#ff8a80;border-color:rgba(255,23,68,0.3)">❌ Rejeitar</button>' +
+                        '<button class="btn btn-outline" onclick="copiarRelease(' + id + ')">📋 Copiar</button>';
+                } else if (r.status === 'aprovado') {
+                    // Aprovado: pode publicar, distribuir email, voltar revisão ou copiar
+                    var email = sessionData.email || 'rocha.livio@gmail.com';
+                    actions.innerHTML =
+                        '<button class="btn btn-primary" onclick="publicarRelease(' + id + ',\'' + (r.titulo || '').replace(/'/g, '') + '\')" style="background:linear-gradient(135deg,#2563eb,#7c3aed)">🌐 Publicar</button>' +
+                        '<input type="email" id="distEmail" value="' + email + '" placeholder="email@destino.com" style="flex:1;padding:8px 12px;background:var(--bg, #111);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px">' +
+                        '<button class="btn btn-outline" onclick="distribuirReleaseAprovado(' + id + ')">📧 Email</button>' +
+                        '<button class="btn btn-outline" onclick="reativarRelease(' + id + ',\'' + (r.titulo || '').replace(/'/g, '') + '\')" style="color:#ffb74d;border-color:rgba(255,152,0,0.3)">↩ Revisão</button>' +
+                        '<button class="btn btn-outline" onclick="copiarRelease(' + id + ')">📋 Copiar</button>';
+                } else if (r.status === 'publicado') {
+                    // Publicado: mostra URL pública + editar + copiar
+                    var url = window.location.origin + '/r/' + id;
+                    actions.innerHTML =
+                        '<div style="flex:1;padding:8px 12px;background:var(--bg, #111);border:1px solid rgba(96,165,250,0.3);border-radius:8px;color:#93c5fd;font-size:12px;word-break:break-all">🔗 ' + url + '</div>' +
+                        '<button class="btn btn-outline" onclick="abrirEdicao(' + id + ')">✏️ Editar</button>' +
+                        '<button class="btn btn-outline" onclick="copiarUrlPublica(' + id + ')">📋 Copiar URL</button>' +
+                        '<button class="btn btn-outline" onclick="window.open(\'/r/' + id + '\',\'_blank\')">👁 Abrir</button>';
+                } else if (r.status === 'enviado') {
+                    actions.innerHTML = '<button class="btn btn-outline" onclick="copiarRelease(' + id + ')">📋 Copiar</button>';
+                } else {
+                    actions.innerHTML = '';
+                }
+
+                // Guardar ID para ações subsequentes
+                document.getElementById('previewModal').dataset.releaseId = id;
+                document.getElementById('previewModal').style.display = 'flex';
+            } catch(e) {
+                alert('Erro: ' + e.message);
+            }
+        }
+
+        async function aprovarRelease(id) {
+            if (!confirm('Aprovar este release? Ele podera ser distribuido por email.')) return;
+            try {
+                var res = await fetch('/api/webhook/releases/aprovar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                var data = await res.json();
+                if (data.ok) {
+                    document.getElementById('previewModal').style.display = 'none';
+                    alert('Release aprovado com sucesso!');
+                    carregarReleasesSalvos();
+                } else {
+                    alert(data.error || 'Erro ao aprovar');
+                }
+            } catch(e) {
+                alert('Erro: ' + e.message);
+            }
+        }
+
+        async function rejeitarRelease(id, titulo) {
+            if (!confirm('Rejeitar e EXCLUIR o release "' + titulo + '"?\n\nEsta acao nao pode ser desfeita.')) return;
+            try {
+                var res = await fetch('/api/webhook/releases/rejeitar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                var data = await res.json();
+                if (data.ok) {
+                    document.getElementById('previewModal').style.display = 'none';
+                    alert('Release rejeitado e excluido.');
+                    carregarReleasesSalvos();
+                } else {
+                    alert('Erro ao rejeitar');
+                }
+            } catch(e) {
+                alert('Erro: ' + e.message);
+            }
+        }
+
+        async function reativarRelease(id, titulo) {
+            if (!confirm('Voltar o release "' + titulo + '" para revisao?\n\nO status voltara para "Aguardando Aprovacao".')) return;
+            try {
+                var res = await fetch('/api/webhook/releases/aprovar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id, acao: 'reativar' })
+                });
+                var data = await res.json();
+                if (data.ok) {
+                    document.getElementById('previewModal').style.display = 'none';
+                    alert('Release voltou para revisao.');
+                    carregarReleasesSalvos();
+                } else {
+                    alert(data.error || 'Erro ao reativar');
+                }
+            } catch(e) {
+                alert('Erro: ' + e.message);
+            }
+        }
+
+        async function distribuirReleaseAprovado(id) {
+            var email = document.getElementById('distEmail').value;
+            if (!email) { alert('Informe o email de destino'); return; }
+            if (!confirm('Distribuir o release por email para: ' + email + '?')) return;
+
+            try {
+                var url = '/api/webhook/releases/listar';
+                var res = await fetch(url);
+                var data = await res.json();
+                var releases = Array.isArray(data) ? data : [];
+                var r = releases.find(function(x) { return x.id === id; });
+                if (!r) { alert('Release nao encontrado'); return; }
+
+                var distRes = await fetch('/api/webhook/release/enviar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cliente_nome: r.cliente_nome,
+                        titulo: r.titulo,
+                        conteudo: r.release_texto || r.titulo,
+                        cliente_email: email,
+                        segmento: r.segmento || 'geral'
+                    })
+                });
+
+                if (distRes.ok) {
+                    document.getElementById('previewModal').style.display = 'none';
+                    alert('Release distribuido com sucesso!');
+                    carregarReleasesSalvos();
+                } else {
+                    alert('Erro na distribuicao (email SMTP pode estar indisponivel)');
+                }
+            } catch(e) {
+                alert('Erro: ' + e.message);
+            }
+        }
+
+        async function copiarRelease(id) {
+            try {
+                var res = await fetch('/api/webhook/releases/listar');
+                var data = await res.json();
+                var releases = Array.isArray(data) ? data : [];
+                var r = releases.find(function(x) { return x.id === id; });
+                if (!r || !r.release_texto) { alert('Sem texto para copiar'); return; }
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(r.release_texto).then(function() { alert('Release copiado!'); });
+                }
+            } catch(e) { alert('Erro: ' + e.message); }
+        }
+
+        async function abrirEdicao(id) {
+            try {
+                var res = await fetch('/api/webhook/releases/listar');
+                var data = await res.json();
+                var releases = Array.isArray(data) ? data : [];
+                var r = releases.find(function(x) { return x.id === id; });
+                if (!r) { alert('Release nao encontrado'); return; }
+
+                document.getElementById('editModal').dataset.releaseId = id;
+                document.getElementById('editTitulo').value = r.titulo || '';
+                document.getElementById('editSubtitulo').value = r.subtitulo || '';
+                document.getElementById('editAbertura').value = r.abertura || '';
+                // Corpo: um parágrafo por linha, separado por linha em branco
+                var corpo = Array.isArray(r.corpo) ? r.corpo.join('\n\n') : (r.corpo || '');
+                document.getElementById('editCorpo').value = corpo;
+                document.getElementById('editSobre').value = r.sobre || '';
+                document.getElementById('editContato').value = r.contato || '';
+                var hashtags = Array.isArray(r.hashtags) ? r.hashtags.join(', ') : (r.hashtags || '');
+                document.getElementById('editHashtags').value = hashtags;
+
+                document.getElementById('previewModal').style.display = 'none';
+                document.getElementById('editModal').style.display = 'flex';
+            } catch(e) { alert('Erro: ' + e.message); }
+        }
+
+        async function salvarEdicao() {
+            var id = parseInt(document.getElementById('editModal').dataset.releaseId, 10);
+            var corpo = document.getElementById('editCorpo').value.split(/\n\s*\n/).map(function(p) { return p.trim(); }).filter(Boolean);
+            var hashtags = document.getElementById('editHashtags').value.split(',').map(function(h) { return h.trim(); }).filter(Boolean);
+
+            var body = {
+                id: id,
+                titulo: document.getElementById('editTitulo').value,
+                subtitulo: document.getElementById('editSubtitulo').value,
+                abertura: document.getElementById('editAbertura').value,
+                corpo: corpo,
+                sobre: document.getElementById('editSobre').value,
+                contato: document.getElementById('editContato').value,
+                hashtags: hashtags
+            };
+
+            try {
+                var res = await fetch('/api/webhook/releases/editar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                var data = await res.json();
+                if (data.ok) {
+                    document.getElementById('editModal').style.display = 'none';
+                    alert('Release atualizado com sucesso!');
+                    carregarReleasesSalvos();
+                } else {
+                    alert(data.error || 'Erro ao salvar');
+                }
+            } catch(e) { alert('Erro: ' + e.message); }
+        }
+
+        async function publicarRelease(id, titulo) {
+            if (!confirm('Publicar o release "' + titulo + '"?\n\nSera gerada uma URL publica acessivel por qualquer pessoa.')) return;
+            try {
+                var res = await fetch('/api/webhook/releases/publicar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                var data = await res.json();
+                if (data.ok) {
+                    var url = window.location.origin + data.url_publica;
+                    document.getElementById('previewModal').style.display = 'none';
+                    alert('Release publicado!\n\nURL publica: ' + url);
+                    carregarReleasesSalvos();
+                } else {
+                    alert(data.error || 'Erro ao publicar');
+                }
+            } catch(e) { alert('Erro: ' + e.message); }
+        }
+
+        function copiarUrlPublica(id) {
+            var url = window.location.origin + '/r/' + id;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(function() { alert('URL copiada: ' + url); });
+            }
+        }
+        initPage();
+        carregarReleasesSalvos();
+    </script>
+</body>
+</html>

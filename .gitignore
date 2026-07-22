@@ -1,0 +1,30 @@
+# Secrets
+.env
+*.env.local
+
+# Node
+node_modules/
+.n8n-state.json
+.n8n-sync-events.jsonl
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Cache
+.cache_*/
+instagram_cache*/

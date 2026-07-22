@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Agência Digital RP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="brand">Agência <span>RP</span></div>
+        <nav id="navLinks">
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/clipping">Clipping</a>
+            <a href="/releases">Releases</a>
+            <a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>
+        </nav>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 id="dashTitle">Dashboard</h1>
+            <p id="dashSubtitle">Resumo de monitoramento</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Clippings</div><div class="stat-value" id="totalClippings">-</div><div class="stat-sub">notícias monitoradas</div></div>
+            <div class="stat-card"><div class="stat-label">Sentimento +</div><div class="stat-value" id="sentimentoPercent" style="color:#00c853">-</div><div class="stat-sub">menções positivas</div></div>
+            <div class="stat-card"><div class="stat-label">Alertas</div><div class="stat-value" id="totalAlertas" style="color:#ff9800">-</div><div class="stat-sub">clippings alto impacto</div></div>
+            <div class="stat-card" id="cardArtigos"><div class="stat-label">Artigos</div><div class="stat-value" id="totalArtigos">-</div><div class="stat-sub">demandas editoriais</div></div>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid">
+            <a href="/clipping" class="service-card">
+                <div class="icon" style="background:rgba(74,222,128,0.15);color:var(--success)">📰</div>
+                <h3>Clipping de Mídia</h3>
+                <p>Monitoramento automático de notícias com análise de sentimento por IA.</p>
+                <span class="badge tag-info">Google News + IA</span>
+            </a>
+            <a href="/releases" class="service-card">
+                <div class="icon" style="background:rgba(96,165,250,0.15);color:#60a5fa">📢</div>
+                <h3>Gerador de Releases</h3>
+                <p>Crie e distribua press releases com IA para contatos segmentados.</p>
+                <span class="badge tag-info">IA + Email</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+    var sessionData = {};
+
+    async function initDashboard() {
+        try {
+            var res = await fetch('/api/session');
+            sessionData = await res.json();
+            if (!sessionData.authenticated) { window.location.href = '/'; return; }
+
+            var navLinks = document.getElementById('navLinks');
+            var adminLinks = '';
+
+            if (sessionData.is_admin) {
+                adminLinks = '<a href="/editorial">Editorial</a><a href="/relatorios">Relatórios</a><a href="/admin/clientes">Gerenciar Clientes</a>';
+                document.getElementById('dashTitle').textContent = 'Dashboard Administrativo';
+                document.getElementById('dashSubtitle').textContent = 'Visão geral de todos os clientes';
+                document.getElementById('cardArtigos').style.display = '';
+            } else {
+                document.getElementById('dashTitle').textContent = 'Olá, ' + (sessionData.cliente_nome || 'Cliente');
+                document.getElementById('dashSubtitle').textContent = 'Monitoramento da sua marca';
+                document.getElementById('cardArtigos').style.display = 'none';
+
+                var editorialCard = document.createElement('a');
+                editorialCard.href = '/editorial';
+                editorialCard.className = 'service-card';
+                editorialCard.innerHTML = '<div class="icon" style="background:rgba(108,92,231,0.15);color:#6c5ce7">✍️</div><h3>Pipeline Editorial</h3><p>Geração de artigos com IA e revisão humana.</p><span class="badge tag-info">OpenRouter</span>';
+                document.getElementById('cardsGrid').appendChild(editorialCard);
+            }
+
+            navLinks.innerHTML = '<a href="/dashboard" class="active">Dashboard</a><a href="/clipping">Clipping</a><a href="/releases">Releases</a>' + adminLinks + '<a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>';
+
+            carregarDados();
+        } catch(e) {
+            window.location.href = '/';
+        }
+    }
+
+    async function carregarDados() {
+        try {
+            var clippingUrl = '/api/webhook/clipping/listar';
+            if (!sessionData.is_admin && sessionData.cliente_id) {
+                clippingUrl += '?cliente_id=' + encodeURIComponent(sessionData.cliente_id);
+            }
+
+            var clipping = [];
+            try {
+                var rc = await fetch(clippingUrl);
+                if (rc.ok) clipping = await rc.json();
+                if (!Array.isArray(clipping)) clipping = [];
+            } catch(e) {}
+
+            var total = clipping.length;
+            var positivas = clipping.filter(function(c) { return c.sentimento === 'positivo'; }).length;
+            var alertas = clipping.filter(function(c) { return c.relevancia >= 4; }).length;
+            var pct = total > 0 ? Math.round((positivas / total) * 100) + '%' : '—';
+
+            document.getElementById('totalClippings').textContent = total;
+            document.getElementById('sentimentoPercent').textContent = pct;
+            document.getElementById('totalAlertas').textContent = alertas;
+
+            if (sessionData.is_admin) {
+                try {
+                    var re = await fetch('/api/webhook/editorial/historico');
+                    if (re.ok) {
+                        var editorial = await re.json();
+                        if (Array.isArray(editorial)) {
+                            document.getElementById('totalArtigos').textContent = editorial.length;
+                        }
+                    }
+                } catch(e) {}
+            }
+        } catch(e) {
+            ['totalClippings','sentimentoPercent','totalAlertas'].forEach(function(id) {
+                document.getElementById(id).textContent = '--';
+            });
+        }
+    }
+
+    initDashboard();
+    setInterval(carregarDados, 60000);
+    </script>
+</body>
+</html>

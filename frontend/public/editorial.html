@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editorial - Agência Digital RP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">Agência <span>RP</span></div>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/clipping">Clipping</a>
+            <a href="/releases">Releases</a>
+            <a href="/editorial" class="active">Editorial</a>
+            <a href="/relatorios">Relatórios</a>
+            <a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>
+        </nav>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Editorial</h1>
+            <p>Pipeline de produção de conteúdo jornalístico com IA</p>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="stat-label">Demandas</div><div class="stat-value" id="totalDemandas">-</div><div class="stat-sub">total registradas</div></div>
+            <div class="stat-card"><div class="stat-label">Em Produção</div><div class="stat-value" id="emProducao">-</div><div class="stat-sub">aguardando geração</div></div>
+            <div class="stat-card"><div class="stat-label">Revisão</div><div class="stat-value" id="paraRevisao">-</div><div class="stat-sub">aguardando aprovação</div></div>
+            <div class="stat-card"><div class="stat-label">Publicados</div><div class="stat-value" id="publicados">-</div><div class="stat-sub">artigos finalizados</div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:32px">
+            <div>
+                <div class="table-container" style="padding:24px">
+                    <h3 style="margin-bottom:20px;color:#fff">Nova Demanda Editorial</h3>
+                    <form id="demandaForm">
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Cliente</label>
+                        <input type="text" id="clienteNome" value="Tech Solutions Brasil" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px;margin-bottom:16px">
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Título do Artigo</label>
+                        <input type="text" id="tituloArtigo" value="Novo produto" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px;margin-bottom:16px">
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Segmento</label>
+                        <select id="segmento" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px;margin-bottom:16px">
+                            <option value="geral">Geral</option>
+                            <option value="tecnologia">Tecnologia</option>
+                            <option value="negocios">Negócios</option>
+                            <option value="esportes">Esportes</option>
+                            <option value="cultura">Cultura</option>
+                            <option value="politica">Política</option>
+                            <option value="saude">Saúde</option>
+                        </select>
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Tópicos (separados por vírgula)</label>
+                        <input type="text" id="topicos" placeholder="Ex: inteligência artificial, inovação, startups" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px;margin-bottom:16px">
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Porta-voz (nome e cargo)</label>
+                        <input type="text" id="portavoz" placeholder="Ex: João Silva, CEO da Empresa" style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:14px;margin-bottom:16px">
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Texto Base / Briefing</label>
+                        <textarea id="textoBase" rows="5" placeholder="Cole aqui o briefing, contexto, fatos, dados, números e informações que devem aparecer no artigo.&#10;&#10;Ex: A empresa X anunciou hoje o lançamento do produto Y, com investimento de R$ 10 milhões. O produto estará disponível a partir de março. Foco inicial no mercado brasileiro." style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px;margin-bottom:4px;font-family:inherit;resize:vertical"></textarea>
+                        <small style="display:block;color:var(--muted);font-size:11px;margin-bottom:16px">Use como contexto — a IA vai reescrever em formato de artigo jornalístico, não copiar literalmente</small>
+
+                        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Orientações de Formato</label>
+                        <textarea id="orientacoes" rows="3" placeholder="Ex: incluir citação do CEO, máximo 600 palavras, focar em aspectos de inovação..." style="width:100%;padding:10px 14px;background:var(--primary);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px;margin-bottom:4px;font-family:inherit;resize:vertical"></textarea>
+                        <small style="display:block;color:var(--muted);font-size:11px;margin-bottom:24px">Instruções que a IA deve seguir estritamente</small>
+
+                        <button type="submit" class="btn btn-primary" style="width:100%">Gerar Artigo com IA</button>
+                    </form>
+                    <div id="loading" style="display:none;margin-top:16px;padding:16px;background:rgba(0,200,83,0.1);border:1px solid rgba(0,200,83,0.3);border-radius:8px;text-align:center">
+                        <div style="font-size:14px;color:#00c853">Gerando artigo... aguarde ~30 segundos</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="table-container" style="padding:24px;overflow:visible">
+                    <h3 style="margin-bottom:20px;color:#fff">Artigos para Revisão</h3>
+                    <div id="artigosPendentes">
+                        <p style="color:var(--muted);font-size:14px">Carregando...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container" style="margin-top:32px">
+            <h3 style="margin-bottom:20px;color:#fff">Histórico</h3>
+            <table style="width:100%;border-collapse:collapse">
+                <thead>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Cliente</th>
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Título</th>
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Status</th>
+                        <th style="padding:12px 16px;text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="historicoBody">
+                    <tr><td colspan="4" style="padding:24px;text-align:center;color:var(--muted)">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('demandaForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button[type="submit"]');
+        const loading = document.getElementById('loading');
+        btn.disabled = true;
+        loading.style.display = 'block';
+
+        try {
+            const topicosValue = document.getElementById('topicos').value;
+            const body = {
+                cliente_nome: document.getElementById('clienteNome').value,
+                titulo: document.getElementById('tituloArtigo').value,
+                segmento: document.getElementById('segmento').value,
+                topicos: topicosValue ? topicosValue.split(',').map(t => t.trim()).filter(Boolean) : [],
+                portavoz: document.getElementById('portavoz').value,
+                texto_base: document.getElementById('textoBase').value,
+                orientacoes: document.getElementById('orientacoes').value
+            };
+
+            const r = await fetch('/api/webhook/editorial/pipeline', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await r.json();
+            if (data.erro) {
+                alert('Erro: ' + data.erro);
+            } else {
+                showResultado(data);
+                carregarArtigos();
+                carregarHistorico();
+            }
+        } catch(err) {
+            alert('Erro ao conectar: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            loading.style.display = 'none';
+        }
+    });
+
+    function showResultado(rawData) {
+        // API retorna array — extrair primeiro item
+        const data = Array.isArray(rawData) ? rawData[0] : rawData;
+        if (!data) { alert('Artigo gerado mas resposta vazia. Verifique a lista de pendentes.'); return; }
+        const div = document.createElement('div');
+        div.style.cssText = 'margin-top:24px;padding:24px;background:linear-gradient(135deg,rgba(108,92,231,0.15),rgba(0,200,83,0.1));border:1px solid rgba(108,92,231,0.3);border-radius:12px';
+        const tags = Array.isArray(data.hashtags) ? data.hashtags.map(t => '<span style="display:inline-block;padding:4px 10px;background:rgba(108,92,231,0.2);border-radius:12px;font-size:11px;margin:2px;color:#6c5ce7">' + t + '</span>').join('') : '';
+        div.innerHTML = '<h2 style="color:#fff;margin-bottom:8px">' + (data.titulo || 'Sem título') + '</h2>' +
+            (data.subtitulo ? '<p style="color:#b2bec3;font-size:15px;margin-bottom:16px">' + data.subtitulo + '</p>' : '') +
+            (data.abertura ? '<p style="color:#dfe6e9;font-size:14px;line-height:1.7;margin-bottom:16px">' + data.abertura + '</p>' : '') +
+            '<div style="margin-bottom:16px">' + (Array.isArray(data.corpo) ? data.corpo.map(p => '<p style="color:#b2bec3;font-size:13px;line-height:1.6;margin-bottom:8px">' + p + '</p>').join('') : '') + '</div>' +
+            (data.sobre ? '<p style="font-size:12px;color:var(--muted);margin-bottom:4px"><strong>Sobre:</strong> ' + data.sobre + '</p>' : '') +
+            (data.contato ? '<p style="font-size:12px;color:var(--muted);margin-bottom:8px"><strong>Contato:</strong> ' + data.contato + '</p>' : '') +
+            '<div style="margin-top:8px">' + tags + '</div>' +
+            '<div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);font-size:12px;color:#00c853">Status: ' + data.status + '</div>';
+        const existing = document.querySelector('.resultado-artigo');
+        if (existing) existing.remove();
+        div.className = 'resultado-artigo';
+        document.querySelector('.table-container').prepend(div);
+        setTimeout(() => div.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    async function carregarArtigos() {
+        try {
+            const r = await fetch('/api/webhook/editorial/pendentes');
+            const data = await r.json();
+            const container = document.getElementById('artigosPendentes');
+            if (!Array.isArray(data) || data.length === 0) {
+                container.innerHTML = '<p style="color:var(--muted);font-size:14px">Nenhum artigo pendente de revisão.</p>';
+                document.getElementById('paraRevisao').textContent = '0';
+                return;
+            }
+            // Preservar estado dos previews abertos antes de reconstruir o DOM
+            const openPreviews = {};
+            document.querySelectorAll('[id^="artigo-preview-"]').forEach(p => {
+                if (p.style.display !== 'none' && p.getAttribute('data-loaded')) {
+                    openPreviews[p.id.replace('artigo-preview-', '')] = p.innerHTML;
+                }
+            });
+            // Atualizar contador de Revisão
+            document.getElementById('paraRevisao').textContent = data.filter(a => a.status === 'para_revisao_humana').length;
+            container.innerHTML = data.slice(0, 5).map(a => '<div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05)">' +
+                '<div style="font-size:13px;color:#fff;margin-bottom:4px">' + (a.titulo || 'Sem título') + '</div>' +
+                '<div style="font-size:11px;color:var(--muted);margin-bottom:6px">' + (a.cliente_nome || '') + ' — ' + (a.status || '') + '</div>' +
+                '<div style="display:flex;gap:8px">' +
+                '<button onclick="verArtigo(\'' + a.demanda_id + '\')" class="btn btn-sm btn-outline" style="font-size:11px">Ver</button>' +
+                (a.status === 'para_revisao_humana' ? '<button onclick="publicar(\'' + a.demanda_id + '\')" class="btn btn-sm btn-primary" style="font-size:11px">Publicar</button>' : '') +
+                '</div>' +
+                '<div id="artigo-preview-' + a.demanda_id + '" style="display:none;margin-top:12px;padding:12px;background:rgba(255,255,255,0.03);border-radius:8px;font-size:12px;color:#b2bec3;line-height:1.6"></div>' +
+                '</div>').join('');
+            // Restaurar previews que estavam abertos antes do refresh
+            Object.entries(openPreviews).forEach(([id, html]) => {
+                const p = document.getElementById('artigo-preview-' + id);
+                if (p) { p.innerHTML = html; p.setAttribute('data-loaded', 'true'); p.style.display = 'block'; }
+            });
+        } catch(e) {
+            document.getElementById('artigosPendentes').innerHTML = '<p style="color:var(--muted);font-size:14px">Erro ao carregar: ' + e.message + '</p>';
+        }
+    }
+
+    async function verArtigo(demandaId) {
+        const previewDiv = document.getElementById('artigo-preview-' + demandaId);
+        if (previewDiv.style.display !== 'none') {
+            previewDiv.style.display = 'none';
+            return;
+        }
+        if (previewDiv.getAttribute('data-loaded')) {
+            previewDiv.style.display = 'block';
+            return;
+        }
+        previewDiv.innerHTML = 'Carregando...';
+        previewDiv.style.display = 'block';
+        try {
+            const r = await fetch('/api/webhook/editorial/pendentes');
+            const data = await r.json();
+            const artigo = Array.isArray(data) ? data.find(a => a.demanda_id === demandaId) : null;
+            if (!artigo) { previewDiv.innerHTML = 'Artigo não encontrado.'; return; }
+            const tags = Array.isArray(artigo.hashtags) ? artigo.hashtags.map(t => '<span style="display:inline-block;padding:2px 8px;background:rgba(108,92,231,0.2);border-radius:10px;font-size:10px;margin:2px;color:#6c5ce7">' + t + '</span>').join('') : '';
+            previewDiv.innerHTML =
+                '<strong style="color:#fff;font-size:14px">' + (artigo.titulo || '') + '</strong>' +
+                (artigo.subtitulo ? '<p style="color:#dfe6e9;font-size:12px;margin:6px 0">' + artigo.subtitulo + '</p>' : '') +
+                (artigo.abertura ? '<p style="color:#b2bec3;font-size:12px;margin:8px 0">' + artigo.abertura + '</p>' : '') +
+                (Array.isArray(artigo.corpo) && artigo.corpo.length ? artigo.corpo.map(p => '<p style="color:#636e72;font-size:11px;margin:4px 0">' + p + '</p>').join('') : '') +
+                (artigo.sobre ? '<p style="font-size:11px;color:var(--muted);margin-top:8px"><strong>Sobre:</strong> ' + artigo.sobre + '</p>' : '') +
+                (artigo.contato ? '<p style="font-size:11px;color:var(--muted)"><strong>Contato:</strong> ' + artigo.contato + '</p>' : '') +
+                (tags ? '<div style="margin-top:6px">' + tags + '</div>' : '');
+            previewDiv.setAttribute('data-loaded', 'true');
+        } catch(e) {
+            previewDiv.innerHTML = 'Erro ao carregar: ' + e.message;
+        }
+    }
+
+    async function publicar(demandaId) {
+        if (!confirm('Publicar artigo ' + demandaId + '?')) return;
+        try {
+            const r = await fetch('/api/webhook/editorial/publicar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ demanda_id: demandaId })
+            });
+            const data = await r.json();
+            alert(data.mensagem || 'Publicado!');
+            carregarArtigos();
+            carregarHistorico();
+        } catch(e) {
+            alert('Erro: ' + e.message);
+        }
+    }
+
+    async function carregarHistorico() {
+        try {
+            const r = await fetch('/api/webhook/editorial/historico');
+            const data = await r.json();
+            const tbody = document.getElementById('historicoBody');
+            if (!Array.isArray(data) || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="padding:24px;text-align:center;color:var(--muted)">Nenhuma demanda encontrada.</td></tr>';
+                document.getElementById('totalDemandas').textContent = '0';
+                document.getElementById('emProducao').textContent = '0';
+                document.getElementById('publicados').textContent = '0';
+                return;
+            }
+            // Atualizar contadores a partir do histórico completo
+            document.getElementById('totalDemandas').textContent = data.length;
+            document.getElementById('emProducao').textContent = data.filter(a => a.status === 'em_producao').length;
+            document.getElementById('publicados').textContent = data.filter(a => a.status === 'publicado').length;
+            tbody.innerHTML = data.map(a => '<tr style="border-bottom:1px solid rgba(255,255,255,0.05)">' +
+                '<td style="padding:12px 16px;color:#dfe6e9">' + (a.cliente_nome || '-') + '</td>' +
+                '<td style="padding:12px 16px;color:#dfe6e9">' + (a.titulo || '-') + '</td>' +
+                '<td style="padding:12px 16px"><span class="status-badge status-' + (a.status === 'publicado' ? 'ok' : (a.status === 'para_revisao_humana' ? 'warn' : 'info')) + '">' + (a.status || '-') + '</span></td>' +
+                '<td style="padding:12px 16px">' +
+                (a.status === 'para_revisao_humana' ? '<button onclick="publicar(\'' + a.demanda_id + '\')" class="btn btn-sm btn-primary">Publicar</button>' : '<span style="color:var(--muted);font-size:12px">Finalizado</span>') +
+                '</td></tr>').join('');
+        } catch(e) {
+            document.getElementById('historicoBody').innerHTML = '<tr><td colspan="4" style="padding:24px;text-align:center;color:var(--muted)">Erro ao carregar: ' + e.message + '</td></tr>';
+        }
+    }
+
+    carregarArtigos();
+    carregarHistorico();
+
+    setInterval(() => { carregarArtigos(); carregarHistorico(); }, 30000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+    "name": "agencia-rp-portal",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "start": "node --env-file=../.env server.js"
+    },
+    "dependencies": {
+        "express": "^4.18.2",
+        "express-session": "^1.17.3",
+        "http-proxy-middleware": "^2.0.6"
+    }
+}
