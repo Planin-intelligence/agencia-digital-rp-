@@ -292,6 +292,10 @@ app.get('/editorial', function(req, res) {
     res.sendFile(path.join(__dirname, 'public', 'editorial.html'));
 });
 
+app.get('/reputacao', function(req, res) {
+    res.sendFile(path.join(__dirname, 'public', 'reputacao.html'));
+});
+
 // Paginas admin-only
 app.use('/admin', adminOnly);
 app.get('/admin/clientes', function(req, res) {

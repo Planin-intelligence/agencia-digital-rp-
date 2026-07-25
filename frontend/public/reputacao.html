@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reputação - Agência Digital RP</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4, 20px); margin-bottom: 32px; }
+        .kpi-card {
+            background: var(--card); padding: 24px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05); text-align: center;
+        }
+        .kpi-card:hover { border-color: var(--accent); }
+        .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .kpi-value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+        .kpi-delta { font-size: 12px; margin-top: 4px; }
+        .delta-up { color: var(--success); }
+        .delta-neutral { color: var(--muted); }
+        .delta-down { color: var(--danger); }
+
+        .panel {
+            background: var(--card); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden; margin-bottom: 24px;
+        }
+        .panel-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
+        .panel-title { font-size: 14px; font-weight: 600; color: var(--accent); }
+        .panel-body { padding: 16px 24px 24px; }
+        .chart-container { position: relative; height: 260px; }
+
+        .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px; }
+
+        .risk-badge {
+            display: inline-block; padding: 3px 12px; border-radius: 20px;
+            font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+        }
+        .risk-low { background: rgba(74,222,128,0.15); color: var(--success); }
+        .risk-medium { background: rgba(251,191,36,0.15); color: var(--warning); }
+        .risk-high { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+        .gauge-wrap { display: flex; flex-direction: column; align-items: center; padding: 16px 0; }
+        .gauge-container { position: relative; width: 200px; height: 120px; }
+        .gauge-value {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; text-align: center;
+            font-variant-numeric: tabular-nums; line-height: 1;
+        }
+        .gauge-sub { font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+        .risk-detail { width: 100%; margin-top: 16px; }
+        .risk-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        .risk-row:last-child { border-bottom: none; }
+        .risk-row-label { font-size: 12px; color: var(--muted); }
+        .risk-row-val { font-size: 12px; font-weight: 600; }
+
+        .ai-panel { background: var(--card); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); padding: 24px; margin-bottom: 24px; }
+        .ai-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #60a5fa; margin-bottom: 12px; }
+        .ai-text { font-size: 13px; line-height: 1.65; color: var(--muted); }
+        .ai-text em { font-style: normal; color: var(--text); font-weight: 500; }
+
+        .table-panel { background: var(--card); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden; margin-bottom: 24px; }
+        .table-panel .table-header { padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+        .td-mono { font-family: 'Courier New', monospace; font-size: 12px; color: var(--muted); }
+
+        .brand-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 24px; background: var(--card);
+            border: 1px solid rgba(255,255,255,0.05); border-radius: 12px;
+            font-size: 12px; color: var(--muted); margin-bottom: 32px;
+        }
+
+        .connect-bar {
+            background: var(--card); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px; padding: 16px 24px;
+            display: flex; align-items: center; gap: 16px;
+            font-size: 13px; margin-bottom: 24px;
+        }
+        .connect-bar input {
+            flex: 1; background: var(--primary); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px; padding: 10px 14px; color: #fff; font-family: monospace; font-size: 12px;
+        }
+        .connect-bar input:focus { outline: none; border-color: var(--accent); }
+        .connect-status { font-size: 12px; display: flex; align-items: center; gap: 8px; }
+
+        @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) {
+            .charts-row { grid-template-columns: 1fr; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .kpi-value { font-size: 22px; }
+        }
+        @media (max-width: 480px) {
+            .kpi-grid { grid-template-columns: 1fr 1fr; }
+            .kpi-card { padding: 16px; }
+            .gauge-container { width: 150px; height: 90px; }
+            .gauge-value { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="brand">Agência <span>RP</span></div>
+        <nav id="navLinks">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/clipping">Clipping</a>
+            <a href="/releases">Releases</a>
+            <a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>
+        </nav>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Monitoramento de Reputação</h1>
+            <p id="last-update">Última atualização: —</p>
+        </div>
+
+        <div class="brand-bar">
+            <span><span class="tag tag-info" style="margin-right:8px">Planin</span> Intelligence</span>
+            <span>Tempo Real</span>
+        </div>
+
+        <div class="connect-bar" id="connectBar">
+            <span style="font-weight:600;white-space:nowrap;color:var(--text)">Webhook URL</span>
+            <input type="text" id="n8n-url" value="" placeholder="https://seu-servidor/webhook/reputacao/status" />
+            <button class="btn btn-sm btn-primary" onclick="refreshData()" style="width:auto;padding:10px 16px">Conectar</button>
+            <span class="connect-status" id="connect-msg" style="font-size:12px">Configure a URL e clique em Conectar</span>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Curtidas</div>
+                <div class="kpi-value" id="kpi-curtidas">—</div>
+                <div class="kpi-delta" id="delta-curtidas"><span class="delta-neutral">Aguardando dados</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Comentários</div>
+                <div class="kpi-value" id="kpi-comentarios">—</div>
+                <div class="kpi-delta" id="delta-comentarios"><span class="delta-neutral">Aguardando dados</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Reposts</div>
+                <div class="kpi-value" id="kpi-reposts">—</div>
+                <div class="kpi-delta" id="delta-reposts"><span class="delta-neutral">Aguardando dados</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Views</div>
+                <div class="kpi-value" id="kpi-views">—</div>
+                <div class="kpi-delta" id="delta-views"><span class="delta-neutral">Aguardando dados</span></div>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Engajamento Total — Últimas 24h</span>
+                    <span class="tag tag-info" style="cursor:pointer" onclick="exportChart()">↓ Exportar PNG</span>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-container"><canvas id="mainChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Nível de Risco</span>
+                    <span class="risk-badge risk-low" id="risk-badge">BAIXO</span>
+                </div>
+                <div class="gauge-wrap">
+                    <div class="gauge-container">
+                        <canvas id="gaugeChart" width="200" height="120"></canvas>
+                        <div class="gauge-value" id="gauge-value" style="color:var(--success)">3<span class="gauge-sub">/10</span></div>
+                    </div>
+                    <div class="gauge-sub">Score calculado automaticamente</div>
+                    <div class="risk-detail">
+                        <div class="risk-row"><span class="risk-row-label">Variação / 24h</span><span class="risk-row-val" id="risk-variacao">—</span></div>
+                        <div class="risk-row"><span class="risk-row-label">Velocidade</span><span class="risk-row-val" id="risk-velocidade">—</span></div>
+                        <div class="risk-row"><span class="risk-row-label">Tendência</span><span class="risk-row-val" id="risk-tendencia">—</span></div>
+                        <div class="risk-row"><span class="risk-row-label">Último Score</span><span class="risk-row-val" id="risk-score-ia" style="color:var(--success)">3/10</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-panel">
+            <div class="ai-label">Análise Automática</div>
+            <p class="ai-text" id="ai-text">
+                <em>Aguardando dados do servidor...</em> Configure o webhook acima e clique em Conectar.
+            </p>
+        </div>
+
+        <div class="table-panel">
+            <div class="table-header">
+                <span class="panel-title">Histórico (a cada 2h)</span>
+                <button class="btn btn-sm btn-primary" onclick="exportCSV()" style="width:auto">↓ Exportar CSV</button>
+            </div>
+            <div style="overflow-x:auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Horário</th>
+                            <th>Curtidas</th>
+                            <th>Comentários</th>
+                            <th>Reposts</th>
+                            <th>Views</th>
+                            <th>Engajamento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">Sem dados. Conecte ao webhook para carregar o histórico.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    var allData = [];
+    var mainChart = null;
+
+    function fmt(n) {
+        if (n === null || n === undefined) return '\u2014';
+        return Number(n).toLocaleString('pt-BR');
+    }
+
+    function fmtDelta(curr, prev, suffix) {
+        if (suffix === undefined) suffix = '';
+        if (prev === null || prev === undefined) return '<span class="delta-neutral">\u2014</span>';
+        var d = curr - prev;
+        var pct = prev > 0 ? ((d / prev) * 100).toFixed(1) : '0.0';
+        if (d > 0) return '<span class="delta-up">\u25B2 +' + fmt(d) + ' (' + pct + '%)' + suffix + '</span>';
+        if (d < 0) return '<span class="delta-down">\u25BC ' + fmt(d) + ' (' + pct + '%)' + suffix + '</span>';
+        return '<span class="delta-neutral">\u2014 Est\u00e1vel</span>';
+    }
+
+    function drawGauge(score) {
+        var c = document.getElementById('gaugeChart');
+        var ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 200, 120);
+        var cx = 100, cy = 115, r = 88;
+        var startAngle = Math.PI;
+        var totalAngle = Math.PI;
+        var isDark = true;
+        var grid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startAngle, startAngle + totalAngle);
+        ctx.strokeStyle = grid;
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        var fillAngle = (score / 10) * totalAngle;
+        var arcColor;
+        if (score <= 3) arcColor = '#4ade80';
+        else if (score <= 6) arcColor = '#fbbf24';
+        else arcColor = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startAngle, startAngle + fillAngle);
+        ctx.strokeStyle = arcColor;
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        document.getElementById('gauge-value').style.color = arcColor;
+    }
+
+    function buildMainChart(labels, data) {
+        var canvas = document.getElementById('mainChart');
+        if (mainChart) mainChart.destroy();
+        var ctx2 = canvas.getContext('2d');
+        mainChart = new Chart(ctx2, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Engajamento Total',
+                    data: data,
+                    borderColor: '#e94560',
+                    backgroundColor: 'rgba(233,69,96,0.08)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#1e2746',
+                    pointBorderColor: '#e94560',
+                    pointHoverRadius: 5
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1e2746',
+                        borderColor: 'rgba(255,255,255,0.05)',
+                        borderWidth: 1,
+                        titleColor: '#8892b0',
+                        bodyColor: '#e94560',
+                        padding: 10
+                    }
+                },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false }, ticks: { color: '#8892b0', font: { size: 11 } } },
+                    x: { grid: { display: false }, ticks: { color: '#8892b0', font: { size: 11 } } }
+                }
+            }
+        });
+    }
+
+    function populateUI(rows) {
+        allData = rows;
+        var latest = rows[0] || {};
+        var prev = rows[1] || null;
+
+        document.getElementById('kpi-curtidas').textContent = fmt(latest.curtidas);
+        document.getElementById('kpi-comentarios').textContent = fmt(latest.comentarios);
+        document.getElementById('kpi-reposts').textContent = fmt(latest.reposts);
+        document.getElementById('kpi-views').textContent = fmt(latest.views);
+
+        if (prev) {
+            document.getElementById('delta-curtidas').innerHTML = fmtDelta(latest.curtidas, prev.curtidas);
+            document.getElementById('delta-comentarios').innerHTML = fmtDelta(latest.comentarios, prev.comentarios);
+            document.getElementById('delta-reposts').innerHTML = fmtDelta(latest.reposts, prev.reposts);
+            document.getElementById('delta-views').innerHTML = fmtDelta(latest.views, prev.views);
+        }
+
+        var risk = latest.risco_score ?? latest.risk_score ?? 3;
+        document.getElementById('gauge-value').childNodes[0].nodeValue = risk;
+        document.getElementById('risk-score-ia').textContent = risk + '/10';
+        drawGauge(risk);
+        var badge = document.getElementById('risk-badge');
+        if (risk <= 3) { badge.textContent = 'BAIXO'; badge.className = 'risk-badge risk-low'; }
+        else if (risk <= 6) { badge.textContent = 'M\u00c9DIO'; badge.className = 'risk-badge risk-medium'; }
+        else { badge.textContent = 'ALTO'; badge.className = 'risk-badge risk-high'; }
+
+        var totalEng = (latest.curtidas||0) + (latest.comentarios||0) + (latest.reposts||0);
+        var totalEngPrev = prev ? ((prev.curtidas||0) + (prev.comentarios||0) + (prev.reposts||0)) : null;
+        var varHora = totalEngPrev ? totalEng - totalEngPrev : 0;
+        document.getElementById('risk-variacao').textContent = (varHora >= 0 ? '+' : '') + fmt(varHora);
+        var vel = latest.velocidade ?? (Math.abs(varHora) < 50 ? 'Normal' : Math.abs(varHora) < 200 ? 'Elevada' : 'Cr\u00edtica');
+        document.getElementById('risk-velocidade').textContent = typeof vel === 'string' ? vel : fmt(vel) + '/h';
+        var tend = latest.tendencia ?? (varHora > 0 ? '\u2191 Crescendo' : varHora < 0 ? '\u2193 Caindo' : '\u2192 Est\u00e1vel');
+        document.getElementById('risk-tendencia').textContent = tend;
+
+        if (latest.analise_ia || latest.ai_analysis) {
+            document.getElementById('ai-text').innerHTML = latest.analise_ia || latest.ai_analysis;
+        }
+
+        var labels = rows.slice().reverse().map(function(r) {
+            try { return new Date(r.data || r.datetime || r.created_at).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}); }
+            catch(e) { return '\u2014'; }
+        });
+        var engData = rows.slice().reverse().map(function(r) {
+            return (r.curtidas||0) + (r.comentarios||0) + (r.reposts||0);
+        });
+        buildMainChart(labels, engData);
+
+        var tbody = document.getElementById('table-body');
+        if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">Sem registros.</td></tr>'; return; }
+        tbody.innerHTML = rows.filter(function(_, i) { return i % 2 === 0; }).map(function(r) {
+            var eng = (r.curtidas||0) + (r.comentarios||0) + (r.reposts||0);
+            var ts = '\u2014';
+            try { ts = new Date(r.data || r.datetime || r.created_at).toLocaleString('pt-BR'); } catch(e) {}
+            return '<tr><td class="td-mono">' + ts + '</td><td>' + fmt(r.curtidas) + '</td><td>' + fmt(r.comentarios) + '</td><td>' + fmt(r.reposts) + '</td><td>' + fmt(r.views) + '</td><td style="font-weight:600">' + fmt(eng) + '</td></tr>';
+        }).join('');
+
+        document.getElementById('last-update').textContent = '\u00daltima atualiza\u00e7\u00e3o: ' + new Date().toLocaleString('pt-BR');
+        document.getElementById('connect-msg').innerHTML = '&#x2705; Conectado com sucesso';
+    }
+
+    function loadDemoData() {
+        var base = { curtidas: 11200, comentarios: 520, reposts: 88, views: 94000 };
+        var rows = [];
+        for (var i = 23; i >= 0; i--) {
+            var d = new Date(Date.now() - i * 3600000);
+            rows.push({
+                id: 24 - i, data: d.toISOString(),
+                curtidas: base.curtidas + Math.round((23 - i) * 15 + Math.random() * 20 - 10),
+                comentarios: base.comentarios + Math.round((23 - i) * 1 + Math.random() * 4 - 2),
+                reposts: base.reposts + Math.round((23 - i) * 0.3 + Math.random() * 2 - 1),
+                views: base.views + Math.round((23 - i) * 250 + Math.random() * 100),
+                risco_score: 3,
+                analise_ia: '<em>"Vi\u00e9s de crescimento controlado e org\u00e2nico. Ritmo de curtidas est\u00e1vel (+15/hora). Nenhum pico anormal detectado nas \u00faltimas 6h. Risco de crise: </em><strong>BAIXO</strong><em>. Recomenda\u00e7\u00e3o: manter monitoramento padr\u00e3o."</em><br><small style="color:var(--muted);">\u2014 Demonstra\u00e7\u00e3o com dados simulados. Conecte ao webhook para dados reais.</small>'
+            });
+        }
+        populateUI(rows.reverse());
+        document.getElementById('connect-msg').innerHTML = '&#x26A0; Modo demonstra\u00e7\u00e3o \u2014 Configure o webhook';
+    }
+
+    async function refreshData() {
+        var url = document.getElementById('n8n-url').value.trim();
+        if (!url) { loadDemoData(); return; }
+        document.getElementById('connect-msg').innerHTML = '&#x21BB; Buscando dados...';
+        try {
+            var resp = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            var json = await resp.json();
+            var rows = Array.isArray(json) ? json : (json.data || json.rows || json.result || []);
+            if (!rows.length) throw new Error('Nenhum dado retornado');
+            populateUI(rows);
+        } catch (e) {
+            document.getElementById('connect-msg').innerHTML = '&#x274C; Erro: ' + e.message;
+            loadDemoData();
+        }
+    }
+
+    async function initReputacao() {
+        try {
+            var res = await fetch('/api/session');
+            var sessionData = await res.json();
+            if (!sessionData.authenticated) { window.location.href = '/'; return; }
+            var navLinks = document.getElementById('navLinks');
+            var adminLinks = '';
+            if (sessionData.is_admin) {
+                adminLinks = '<a href="/reputacao" class="active">Reputação</a><a href="/editorial">Editorial</a><a href="/relatorios">Relatórios</a><a href="/admin/clientes">Clientes</a>';
+            }
+            navLinks.innerHTML = '<a href="/dashboard">Dashboard</a><a href="/clipping">Clipping</a><a href="/releases">Releases</a>' + adminLinks + '<a href="/logout" class="btn btn-sm btn-outline" style="margin-left:16px">Sair</a>';
+        } catch(e) {
+            window.location.href = '/';
+        }
+    }
+
+    drawGauge(3);
+    loadDemoData();
+    initReputacao();
+    setInterval(refreshData, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
